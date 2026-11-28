@@ -98,7 +98,7 @@ The Pico runs CircuitPython and appears to the iPhone as a keyboard plus media k
 ### Install
 
 1. Download the CircuitPython UF2 for your exact board (Pico, Pico W or Pico 2) from circuitpython.org.
-2. Hold BOOTSEL, plug the Pico into your Mac, drop the UF2 onto the RPI-RP2 drive. It reboots as CIRCUITPY.
+2. Hold BOOTSEL, plug the Pico into your Mac, drop the UF2 onto the drive it mounts — `RPI-RP2` on a Pico, **`RP2350`** on a Pico 2. It reboots as CIRCUITPY.
 3. Download the matching Adafruit CircuitPython library bundle and copy the `adafruit_hid` folder into `CIRCUITPY/lib/`.
 4. Save the file below as `CIRCUITPY/code.py`. It runs on every power-up.
 

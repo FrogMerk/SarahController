@@ -26,9 +26,10 @@ box is sealed, so automatic updates are not a feature.
 
 ## The board
 
-The part is a Freenove **FNK0065**, which is the RP2040 Pico (the Pico 2 is
-`FNK0065D`). Freenove sells it as either a plain Pico or a Pico W under the same
-code; the firmware is identical for both. Only the CircuitPython UF2 differs.
+This one is a **Pico 2**, so RP2350, 4 MB flash — not the RP2040 of the original
+Pico. The Freenove SKU (`FNK0065`) is shared with the RP2040 board, so ignore the
+box and trust the silkscreen. Plain Pico 2 or Pico 2 W makes no difference to
+the firmware; only the CircuitPython UF2 does.
 
 If you are unsure which you have, after flashing open the serial console and
 run:
@@ -38,18 +39,47 @@ import board
 print(board.board_id)
 ```
 
-`raspberry_pi_pico` or `raspberry_pi_pico_w`. Headers come pre-soldered, so no
+`raspberry_pi_pico2` or `raspberry_pi_pico2_w`. Headers come pre-soldered, so no
 header pins are needed.
+
+Two Pico 2 details worth knowing:
+
+- In BOOTSEL mode it mounts as a drive called **`RP2350`**, not the `RPI-RP2` of
+  the older Pico. Guides that say `RPI-RP2` are describing the RP2040.
+- RP2350 has a documented issue where the internal *pull-downs* are weak near
+  2 V. This box uses pull-**ups** with switches to ground, so it is unaffected.
 
 ## Install
 
-1. Download the CircuitPython UF2 for the board (`Pico` or `Pico W`, RP2040)
-   from [circuitpython.org](https://circuitpython.org/downloads).
-2. Hold **BOOTSEL**, plug the Pico into the Mac, and drop the UF2 onto the
-   `RPI-RP2` drive. It reboots as `CIRCUITPY`.
-3. Copy `code.py`, `settings.toml` and the `lib/` folder into the root of
-   `CIRCUITPY`. Leave `boot.py` off the board for now (see below).
-4. It runs on every power-up; there is no compile step and no IDE needed.
+**Software to download:** the CircuitPython UF2, and optionally Thonny for the
+serial console. That is the whole list — `adafruit_hid` is vendored in `lib/`,
+and macOS needs no drivers.
+
+1. Download the CircuitPython UF2 for **`Pico 2`** (or `Pico 2 W` if that is
+   what arrived) from
+   [circuitpython.org/board/raspberry_pi_pico2](https://circuitpython.org/board/raspberry_pi_pico2/).
+   Latest stable, RP2350. The file is named
+   `adafruit-circuitpython-raspberry_pi_pico2-en_US-<version>.uf2`.
+2. Unplug the Pico. Hold **BOOTSEL**, plug the USB cable in, keep holding for a
+   couple of seconds, then release. A 128 MB drive called **`RP2350`** appears,
+   containing `INFO_UF2.TXT` and `INDEX.HTM`.
+3. Drag the `.uf2` onto `RP2350`. It copies, reboots by itself, and a drive
+   called `CIRCUITPY` appears. There is nothing to eject and no button to press.
+4. Copy `code.py`, `settings.toml` and the whole `lib/` folder to the root of
+   `CIRCUITPY`. **Leave `boot.py` off the board for now** (see below). From
+   Terminal, `-X` stops macOS writing `._` resource-fork files onto the drive:
+
+   ```sh
+   cp -RvX code.py settings.toml /Volumes/CIRCUITPY/
+   cp -RvX lib /Volumes/CIRCUITPY/
+   ```
+
+5. It runs on every power-up. No compile step, no IDE, nothing to launch.
+
+If `CIRCUITPY` never appears after flashing, the usual causes are a charge-only
+micro-USB cable (BOOTSEL works, but the drive never mounts cleanly) or the Pico 2
+W UF2 on a plain Pico 2 (or vice versa) — re-flash the correct file by repeating
+step 2.
 
 ## Pin map
 
