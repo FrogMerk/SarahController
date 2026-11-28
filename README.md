@@ -26,28 +26,37 @@ box is sealed, so automatic updates are not a feature.
 
 ## The board
 
-This one is a **Pico 2**, so RP2350, 4 MB flash — not the RP2040 of the original
-Pico. The Freenove SKU (`FNK0065`) is shared with the RP2040 board, so ignore the
-box and trust the silkscreen. Plain Pico 2 or Pico 2 W makes no difference to
-the firmware; only the CircuitPython UF2 does.
+Two chips wear the "Pico" name and they need different firmware. The BOOTSEL
+drive label tells you which you have before you flash anything:
 
-If you are unsure which you have, after flashing open the serial console and
-run:
+| Drive label | Chip | Board | `board.board_id` |
+| --- | --- | --- | --- |
+| `RPI-RP2` | RP2040 | Pico, Pico W | `raspberry_pi_pico`, `raspberry_pi_pico_w` |
+| `RP2350` | RP2350 | Pico 2, Pico 2 W | `raspberry_pi_pico2`, `raspberry_pi_pico2_w` |
 
-```python
-import board
-print(board.board_id)
+`RPI-RP2` is the RP2040 bootrom's label. The `RP2` in it is the chip family, not
+"Pico 2"; the RP2350 bootrom labels its drive `RP2350`.
+
+The Freenove SKU does not settle it either: on Freenove's own list `FNK0065` is
+the RP2040 board, `FNK0065D` is the Pico 2, and resellers mix the variants under
+one listing. Trust the drive label, `INFO_UF2.TXT` or `lsusb`:
+
+```sh
+cat /run/media/$USER/RPI-RP2/INFO_UF2.TXT    # Model: and Board-ID: lines
+lsusb | grep 2e8a        # 2e8a:0003 = RP2040, 2e8a:000f = RP2350
 ```
 
-`raspberry_pi_pico2` or `raspberry_pi_pico2_w`. Headers come pre-soldered, so no
-header pins are needed.
+Plain or W makes no difference to the firmware; only the UF2 does. Headers come
+pre-soldered, so no header pins are needed.
 
-Two Pico 2 details worth knowing:
+Flashing the wrong chip's UF2 is harmless but looks like nothing happened: the
+bootrom checks the file's family ID, rejects a mismatch, and simply stays in
+BOOTSEL with the drive still mounted. Copy the right file onto the same drive —
+no need to unplug or re-press BOOTSEL.
 
-- In BOOTSEL mode it mounts as a drive called **`RP2350`**, not the `RPI-RP2` of
-  the older Pico. Guides that say `RPI-RP2` are describing the RP2040.
-- RP2350 has a documented issue where the internal *pull-downs* are weak near
-  2 V. This box uses pull-**ups** with switches to ground, so it is unaffected.
+One chip detail worth knowing: RP2350 has a documented issue where the internal
+*pull-downs* are weak near 2 V. This box uses pull-**ups** with switches to
+ground, so it is unaffected either way.
 
 ## Install
 
@@ -59,30 +68,31 @@ or Thonny as a GUI on either. On Arch, Thonny is `thonny` from the AUR.
 
 ### 1. Flash CircuitPython
 
-1. Download the UF2 for **`Pico 2`** (or `Pico 2 W` if that is what arrived)
-   from
-   [circuitpython.org/board/raspberry_pi_pico2](https://circuitpython.org/board/raspberry_pi_pico2/).
-   RP2350, latest stable. Version 10.3.2 was current in November 2026:
+1. Download the UF2 for the chip you identified above. Version 10.3.2 was
+   current in November 2026:
 
    ```sh
    cd ~/Downloads
-   curl -LO https://downloads.circuitpython.org/bin/raspberry_pi_pico2/en_US/adafruit-circuitpython-raspberry_pi_pico2-en_US-10.3.2.uf2
+   B=raspberry_pi_pico        # or raspberry_pi_pico_w, raspberry_pi_pico2, raspberry_pi_pico2_w
+   curl -LO "https://downloads.circuitpython.org/bin/$B/en_US/adafruit-circuitpython-$B-en_US-10.3.2.uf2"
    ```
 
-   For a Pico 2 W, use `raspberry_pi_pico2_w` in both places.
+   Expected sizes at 10.3.2: Pico 1.9 MB, Pico W 2.9 MB, Pico 2 1.7 MB, Pico 2 W
+   larger again. A much smaller file means a truncated download.
 2. Unplug the Pico. Hold **BOOTSEL**, plug the USB cable in, keep holding for a
-   couple of seconds, then release. A 128 MB drive called **`RP2350`** appears,
-   containing `INFO_UF2.TXT` and `INDEX.HTM`.
+   couple of seconds, then release. A 128 MB drive appears — **`RPI-RP2`** on an
+   RP2040, **`RP2350`** on an RP2350 — containing `INFO_UF2.TXT` and
+   `INDEX.HTM`.
 3. Copy the UF2 onto it and flush the writes:
 
    ```sh
-   cp -v ~/Downloads/adafruit-circuitpython-*.uf2 /run/media/$USER/RP2350/
+   cp -v ~/Downloads/adafruit-circuitpython-*.uf2 /run/media/$USER/RPI-RP2/
    sync
    ```
 
    It reboots by itself and a drive called `CIRCUITPY` appears. Nothing to eject.
    If the desktop does not automount it:
-   `udisksctl mount -b /dev/disk/by-label/RP2350`.
+   `udisksctl mount -b /dev/disk/by-label/RPI-RP2` (or `.../RP2350`).
 
 ### 2. Copy the firmware
 
