@@ -51,35 +51,59 @@ Two Pico 2 details worth knowing:
 
 ## Install
 
-**Software to download:** the CircuitPython UF2, and optionally Thonny for the
-serial console. That is the whole list — `adafruit_hid` is vendored in `lib/`,
-and macOS needs no drivers.
+**Software to download:** the CircuitPython UF2. That is the whole list —
+`adafruit_hid` is vendored in `lib/`, and Linux and macOS need no drivers.
 
-1. Download the CircuitPython UF2 for **`Pico 2`** (or `Pico 2 W` if that is
-   what arrived) from
+Optional, for the serial console: `picocom` or `tio` on Linux, `screen` on macOS,
+or Thonny as a GUI on either. On Arch, Thonny is `thonny` from the AUR.
+
+### 1. Flash CircuitPython
+
+1. Download the UF2 for **`Pico 2`** (or `Pico 2 W` if that is what arrived)
+   from
    [circuitpython.org/board/raspberry_pi_pico2](https://circuitpython.org/board/raspberry_pi_pico2/).
-   Latest stable, RP2350. The file is named
-   `adafruit-circuitpython-raspberry_pi_pico2-en_US-<version>.uf2`.
+   RP2350, latest stable. Version 10.3.2 was current in November 2026:
+
+   ```sh
+   cd ~/Downloads
+   curl -LO https://downloads.circuitpython.org/bin/raspberry_pi_pico2/en_US/adafruit-circuitpython-raspberry_pi_pico2-en_US-10.3.2.uf2
+   ```
+
+   For a Pico 2 W, use `raspberry_pi_pico2_w` in both places.
 2. Unplug the Pico. Hold **BOOTSEL**, plug the USB cable in, keep holding for a
    couple of seconds, then release. A 128 MB drive called **`RP2350`** appears,
    containing `INFO_UF2.TXT` and `INDEX.HTM`.
-3. Drag the `.uf2` onto `RP2350`. It copies, reboots by itself, and a drive
-   called `CIRCUITPY` appears. There is nothing to eject and no button to press.
-4. Copy `code.py`, `settings.toml` and the whole `lib/` folder to the root of
-   `CIRCUITPY`. **Leave `boot.py` off the board for now** (see below). From
-   Terminal, `-X` stops macOS writing `._` resource-fork files onto the drive:
+3. Copy the UF2 onto it and flush the writes:
 
    ```sh
-   cp -RvX code.py settings.toml /Volumes/CIRCUITPY/
-   cp -RvX lib /Volumes/CIRCUITPY/
+   cp -v ~/Downloads/adafruit-circuitpython-*.uf2 /run/media/$USER/RP2350/
+   sync
    ```
 
-5. It runs on every power-up. No compile step, no IDE, nothing to launch.
+   It reboots by itself and a drive called `CIRCUITPY` appears. Nothing to eject.
+   If the desktop does not automount it:
+   `udisksctl mount -b /dev/disk/by-label/RP2350`.
+
+### 2. Copy the firmware
+
+**Leave `boot.py` off the board for now** (see below).
+
+```sh
+cd ~/Projects/SarahController
+cp -rv code.py settings.toml /run/media/$USER/CIRCUITPY/
+cp -rv lib /run/media/$USER/CIRCUITPY/
+sync
+```
+
+On macOS the same, with `/Volumes/CIRCUITPY` and `cp -RvX`; `-X` stops macOS
+writing `._` resource-fork files onto the drive.
+
+It then runs on every power-up: no compile step, no IDE, nothing to launch.
 
 If `CIRCUITPY` never appears after flashing, the usual causes are a charge-only
 micro-USB cable (BOOTSEL works, but the drive never mounts cleanly) or the Pico 2
 W UF2 on a plain Pico 2 (or vice versa) — re-flash the correct file by repeating
-step 2.
+the flash step.
 
 ## Pin map
 
@@ -110,27 +134,34 @@ only matter if the dial skips or doubles.
 | Dial turn | Volume up / down | Changes volume |
 | Dial press | Play/Pause | Toggles playback |
 
-## Bench test on the Mac
+## Bench test on the computer
 
-Do this before anything is mounted in the box.
+Do this before anything is mounted in the box. Nothing needs to be installed
+except a serial console if you want to see the `DEBUG` output.
 
-1. Plug the Pico into the Mac. Nothing needs to be installed.
+1. Plug the Pico into the computer.
 2. Set `BENCH = "1"` in `CIRCUITPY/settings.toml` (it is a string, not `1`).
    The board reloads when the file is saved. With the modifiers off, each
-   button just types its digit: press Radio, TV and Stop in Notes and you should
-   get `1`, `2`, `3`.
+   button just types its digit: press Radio, TV and Stop in a text editor and
+   you should get `1`, `2`, `3`.
 3. Turn those back off by setting `BENCH = "0"`.
-4. Turn the dial: the Mac volume should move one step per click.
+4. Turn the dial: the system volume should move one step per click.
    - Wrong direction: set `ENCODER_INVERT = True` in `code.py`.
    - Two steps per click: raise `ENCODER_DIVISOR` (try 8).
    - One step every two clicks: lower it (try 2).
    - Erratic: fit the 100 nF caps.
-5. Dial press should toggle play/pause in Music.
+5. Dial press should toggle play/pause in whatever player is running. If
+   nothing is playing, watch the raw events instead: `sudo pacman -S evtest`,
+   then `sudo evtest`, pick the Pico device, and look for `KEY_VOLUMEUP`,
+   `KEY_VOLUMEDOWN` and `KEY_PLAYPAUSE`.
 6. Set `DEBUG = "1"` to have every button and encoder step printed to the
-   serial console (Thonny, Mu, or `screen /dev/tty.usbmodem* 115200`).
+   serial console: `picocom -b 115200 /dev/ttyACM0` (quit with Ctrl-A, Ctrl-X)
+   or Thonny. On Arch, add yourself to the `uucp` group to open the port
+   without root — `sudo gpasswd -a $USER uucp`, then log out and back in. If no
+   `/dev/ttyACM0` appears at all, check that `brltty` is not claiming the port.
 
-With `BENCH = "0"`, Ctrl+Option+Cmd+1 does nothing visible on a Mac. That is
-expected; the phone is the only thing that knows what to do with it.
+With `BENCH = "0"`, Ctrl+Option+Cmd+1 does nothing visible on a computer. That
+is expected; the phone is the only thing that knows what to do with it.
 
 ## boot.py and hiding the drive
 
