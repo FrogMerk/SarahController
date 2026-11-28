@@ -105,8 +105,15 @@ cp -rv lib /run/media/$USER/CIRCUITPY/
 sync
 ```
 
-On macOS the same, with `/Volumes/CIRCUITPY` and `cp -RvX`; `-X` stops macOS
-writing `._` resource-fork files onto the drive.
+On macOS the same, with `/Volumes/CIRCUITPY` and `cp -RvX`; `-X` is a BSD/macOS
+option that stops macOS writing `._` resource-fork files, and **GNU `cp` on Linux
+does not have it** — plain `cp -rv` is correct there.
+
+After the copy the drive holds `code.py`, `settings.toml`, `lib/adafruit_hid/`
+and `boot_out.txt`. Nothing is copied from the repo to create `boot_out.txt`: the
+board writes it on every boot. It is the firmware's own log, and if it is missing
+after flashing then CircuitPython did not start (wrong chip's UF2, or the copy
+did not finish) — check the flash step and `ls -l` the drive.
 
 It then runs on every power-up: no compile step, no IDE, nothing to launch.
 
