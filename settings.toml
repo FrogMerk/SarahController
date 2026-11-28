@@ -1,0 +1,11 @@
+# Copy this file to the root of CIRCUITPY alongside code.py.
+# Strings, not numbers: CircuitPython's os.getenv() always returns text.
+#
+# DEBUG="1" prints button and encoder activity to the serial console.
+# BENCH="1" drops the Ctrl+Option+Cmd modifiers so the buttons simply type
+# 1/2/3, which is the quickest wiring test on a Mac.
+#
+# For the finished box, set both to "0" (or delete them and this file).
+
+DEBUG = "0"
+BENCH = "0"
