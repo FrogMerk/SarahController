@@ -12,7 +12,7 @@ The plate is a flat perforated board (M3 clearance grid) that drops into the
 box, with rounded cable slots. Exports a watertight binary STL + preview PNG.
 
 Usage:
-    python generate_board.py                     # 214 x 134 x 4 mm plate
+    python generate_board.py                     # 200 x 134 x 4 mm plate
     python generate_board.py --box 215x135 --clearance 0.5
     python generate_board.py --no-holes          # plain plate, no perforations
     python generate_board.py --help
@@ -34,8 +34,9 @@ import trimesh
 # --------------------------------------------------------------------------- #
 @dataclass
 class Params:
-    # Plate size. Default = 215 x 135 interior minus 0.5 mm per side.
-    width: float = 214.0          # X = box length direction
+    # Plate size. Length capped at 200 to fit a 210 mm printer bed with edge
+    # margin (box interior is 215 x 135); depth = interior minus 0.5 mm/side.
+    width: float = 200.0          # X = box length direction
     depth: float = 134.0          # Y = box width direction
     thickness: float = 4.0
 
