@@ -2,15 +2,15 @@
 
 Plate for a box measuring **240 × 160 × 90 mm outside, 215 × 135 mm inside**.
 
-![preview](mounting_plate_214x134x4_preview.png)
+![preview](mounting_plate_200x134x4_preview.png)
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `mounting_plate_214x134x4.stl` | The printable plate — binary STL, mm, Z-up, bottom at z = 0 |
+| `mounting_plate_200x134x4.stl` | The printable plate — binary STL, mm, Z-up, bottom at z = 0 |
 | `generate_board.py` | Parametric source; change any dimension and re-export |
-| `mounting_plate_214x134x4_preview.png` | Render + dimensioned top view |
+| `mounting_plate_200x134x4_preview.png` | Render + dimensioned top view |
 | `iphone11_mount.stl` | Bolt-on cradle for an iPhone 11 |
 | `iphone11_retainer.stl` | Bolt-down lid that clamps the phone in the cradle |
 | `pico_mount.stl` | Bolt-on standoff saddle for a Raspberry Pi Pico |
@@ -21,22 +21,30 @@ Plate for a box measuring **240 × 160 × 90 mm outside, 215 × 135 mm inside**.
 
 | Feature | Value |
 | --- | --- |
-| Plate | 214 × 134 × 4 mm (interior 215 × 135 less 0.5 mm per side) |
+| Plate | 200 × 134 × 4 mm (length set by a 210 mm printer bed; depth = interior 135 less 0.5 mm per side) |
 | Corner reliefs | 4 × 10 mm (length) × 12 mm (width), one at each corner |
 | Mid-side reliefs | 2 × 11 mm (length) × 10 mm (in from edge), centred on each long side |
-| Perforations | 152 × Ø3.4 mm through holes (M3 clearance) on a 12 mm pitch |
+| Perforations | 140 × Ø3.4 mm through holes (M3 clearance) on a 12 mm pitch |
 | Cable slots | 2 × 26 × 8 mm rounded, centred at x = ±45 mm |
-| Mass | 104.9 cm³ ≈ 130 g PLA |
+| Mass | 97.8 cm³ ≈ 121 g PLA |
 
 X is the 215 mm direction, Y the 135 mm direction. The plate is centred on the
 origin, so the mid-side reliefs sit at x = 0.
 
+The length was originally 214 mm (interior less 0.5 mm per side); it is now
+200 mm to leave margin on a 210 mm print bed. The hole grid re-centres with
+the plate (16 columns at x = ±90, ±78, … instead of 17 at ±96, ±84, …), so
+both mounts sit 6 mm further +X than on the 214 mm plate — the mount parts
+themselves are unchanged.
+
 ### Fit
 
-The corner reliefs are cut 10 × 12 from the plate corner; because the plate is
-already inset 0.5 mm from the walls, that leaves **0.5 mm of air around every
-boss face**. The mid-side reliefs are 11 mm wide for a 10 mm boss (0.5 mm each
-side) and 10 mm deep from the plate edge (0.5 mm past the boss face).
+The corner reliefs are cut 10 × 12 from the plate corner. The plate ends are
+inset 7.5 mm from the box walls (200 mm plate in a 215 mm box), so the corner
+bosses overlap the plate outline by only 2.5 mm — well inside the 10 mm notch,
+which still leaves **0.5 mm of air around every boss face**. The mid-side
+reliefs are 11 mm wide for a 10 mm boss (0.5 mm each side) and 10 mm deep from
+the plate edge (0.5 mm past the boss face).
 
 Checked against a model of the box interior, walls and all six bosses:
 
@@ -52,8 +60,8 @@ python generate_board.py --corner-notch 11x13 --side-notch 12x11
 
 ### Mesh validation
 
-Watertight, consistent winding, genus 154 (152 holes + 2 slots), zero
-degenerate faces, 25,252 triangles, bounds exactly 214 × 134 × 4 mm.
+Watertight, consistent winding, genus 142 (140 holes + 2 slots), zero
+degenerate faces, 23,284 triangles, bounds exactly 200 × 134 × 4 mm.
 
 ## Print settings
 
@@ -175,10 +183,10 @@ Plate coordinates, plate centre = origin, X = the 215 mm direction:
 
 | Part | Centre | Orientation |
 | --- | --- | --- |
-| iPhone cradle | (14, 6) | long axis X, Lightning port towards −X |
-| Pico saddle | (−84, 0) | long axis Y, USB towards +Y |
+| iPhone cradle | (20, 6) | long axis X, Lightning port towards −X |
+| Pico saddle | (−78, 0) | long axis Y, USB towards +Y |
 
-The Lightning end has ~46 mm of open plate beyond it for the plug and cable.
+The Lightning end has ~44 mm of open plate beyond it for the plug and cable.
 
 **BOM:**
 - 4 × M3×20 + M3 nuts — lid + cradle + plate stack (phone corners)

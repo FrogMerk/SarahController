@@ -46,10 +46,12 @@ GRID = 12.0
 SCREW_D = 3.4                # M3 clearance, matches the plate
 
 # Placement on the plate (plate coordinates, plate centre = origin).
-# Lightning end faces -X, with ~46 mm of plate beyond it for the plug + cable.
+# Lightning end faces -X, with ~44 mm of plate beyond it for the plug + cable.
 # y=6 puts the ear holes on the plate's grid rows (global 54 / -42).
-PHONE_XY = (14.0, 6.0)       # long axis along X
-PICO_XY = (-84.0, 0.0)       # long axis along Y, USB towards +Y
+# On the 200 mm plate the grid columns sit at +/-90, +/-78, ... (6 mm offset),
+# so both parts sit 6 mm further +X than on the original 214 mm plate.
+PHONE_XY = (20.0, 6.0)       # long axis along X, ears on grid cols -42 / 78
+PICO_XY = (-78.0, 0.0)       # long axis along Y, USB towards +Y, screws on -90 / -66
 
 
 # --------------------------------------------------------------------------- #
@@ -218,7 +220,7 @@ def pico_mount() -> tuple[m3d.Manifold, list[tuple[float, float]]]:
     cuts = [cyl(sx * hx, sy * hy, -1, base_t + post_h + 1, pilot_d)
             for sx in (-1, 1) for sy in (-1, 1)]
     screw_xy = [(sx * 12.0, sy * 6.0) for sx in (-1, 1) for sy in (-1, 1)]
-    # -> global (72, +/-6) and (96, +/-6): plate rows are at +/-6, +/-18, ...
+    # -> global (-90, +/-6) and (-66, +/-6): plate rows are at +/-6, +/-18, ...
     cuts += [cyl(x, y, -1, base_t + 1, SCREW_D) for x, y in screw_xy]
     # USB overhang clearance notch at the +Y end
     cuts.append(box(-6, 6, base_y / 2 - 2.5, base_y / 2 + 1, -1, base_t + 1))
