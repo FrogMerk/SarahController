@@ -14,13 +14,12 @@ import time
 
 import board
 import keypad
-import usb_hid
 import rotaryio
-
-from adafruit_hid.keyboard import Keyboard
-from adafruit_hid.keycode import Keycode as K
+import usb_hid
 from adafruit_hid.consumer_control import ConsumerControl
 from adafruit_hid.consumer_control_code import ConsumerControlCode as CC
+from adafruit_hid.keyboard import Keyboard
+from adafruit_hid.keycode import Keycode as K
 
 # ---------------------------------------------------------------------------
 # Configuration - everything you are likely to change lives here
@@ -38,11 +37,12 @@ MOD = () if BENCH else (K.CONTROL, K.ALT, K.GUI)
 # One line per button. "key" = Ctrl+Option+Cmd+<code> for a Shortcut.
 # "media" = a standard consumer-control key, handled natively.
 BUTTONS = [
-    (board.GP2, ("key", K.ONE)),                  # Radio
-    (board.GP3, ("key", K.TWO)),                  # TV
-    (board.GP4, ("key", K.THREE)),                # Stop
-    (board.GP13, ("media", CC.PLAY_PAUSE)),       # Encoder push
-    # (board.GP5, ("key", K.FOUR)),               # spare
+    (board.GP2, ("key", K.ONE)),  # Radio
+    (board.GP3, ("key", K.TWO)),  # TV
+    (board.GP4, ("key", K.THREE)),  # Stop
+    (board.GP13, ("media", CC.PLAY_PAUSE)),  # Encoder push
+    (board.GP5, ("key", K.FOUR)),  # Phone
+    (board.GP6, ("key", K.FIVE)),  # Clock/Weather
 ]
 
 # Rotary encoder (XC3736 module: CLK on GP14, DT on GP15, switch on GP13).
